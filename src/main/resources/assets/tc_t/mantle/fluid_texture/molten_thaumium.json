@@ -1,0 +1,11 @@
+{
+  "still": "tconstruct:fluid/molten/ore/iron/still",
+  "flowing": "tconstruct:fluid/molten/ore/iron/flowing",
+  "color": "FFB187E3",
+  "fog": {
+    "calculate_color": true,
+    "start": 0.25,
+    "end": 2.0,
+    "shape": "sphere"
+  }
+}

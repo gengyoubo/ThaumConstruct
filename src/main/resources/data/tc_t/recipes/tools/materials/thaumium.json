@@ -1,0 +1,21 @@
+{
+  "type": "tconstruct:material",
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_resource/meta_2"
+    }
+  ],
+  "ingredient": {
+    "item": "thaumcraft:item_resource/meta_2",
+    "type": "forge:partial_nbt",
+    "nbt": {
+      "mfcl_legacy": {
+        "metadata": 2
+      }
+    }
+  },
+  "material": "tc_t:thaumium",
+  "needed": 1,
+  "value": 1
+}

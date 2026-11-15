@@ -1,0 +1,24 @@
+{
+  "type": "tconstruct:melting",
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_resource/meta_2"
+    }
+  ],
+  "ingredient": {
+    "item": "thaumcraft:item_resource/meta_2",
+    "type": "forge:partial_nbt",
+    "nbt": {
+      "mfcl_legacy": {
+        "metadata": 2
+      }
+    }
+  },
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_thaumium"
+  },
+  "temperature": 800,
+  "time": 60
+}

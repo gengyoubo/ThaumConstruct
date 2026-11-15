@@ -1,0 +1,28 @@
+{
+  "values": [
+    {
+      "id": "thaumcraft:item_shard/meta_0",
+      "required": false
+    },
+    {
+      "id": "thaumcraft:item_shard/meta_1",
+      "required": false
+    },
+    {
+      "id": "thaumcraft:item_shard/meta_2",
+      "required": false
+    },
+    {
+      "id": "thaumcraft:item_shard/meta_3",
+      "required": false
+    },
+    {
+      "id": "thaumcraft:item_shard/meta_4",
+      "required": false
+    },
+    {
+      "id": "thaumcraft:item_shard/meta_5",
+      "required": false
+    }
+  ]
+}

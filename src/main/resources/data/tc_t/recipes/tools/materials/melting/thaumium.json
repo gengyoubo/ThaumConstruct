@@ -1,0 +1,9 @@
+{
+  "type": "tconstruct:material_melting",
+  "input": "tc_t:thaumium",
+  "result": {
+    "amount": 90,
+    "tag": "forge:molten_thaumium"
+  },
+  "temperature": 800
+}

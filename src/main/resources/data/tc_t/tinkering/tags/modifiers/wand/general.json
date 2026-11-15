@@ -1,5 +1,12 @@
 {
   "values": [
+    "tc_t:bone",
+    "tc_t:reed",
+    "tc_t:blaze",
+    "tc_t:obsidian",
+    "tc_t:frost",
+    "tc_t:quartz",
+    "tc_t:silverwood",
     "tconstruct:rebalanced",
     "tconstruct:writable",
     "tconstruct:recapitated",

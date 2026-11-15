@@ -1,0 +1,131 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "item": "thaumcraft:item_shard/meta_6",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 6
+        }
+      }
+    },
+    {
+      "item": "thaumcraft:block_magical_log/meta_1",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 1
+        }
+      }
+    },
+    {
+      "ingredient": [
+        {
+          "item": "thaumcraft:item_shard/meta_0"
+        },
+        {
+          "item": "thaumcraft:item_shard/meta_1",
+          "type": "forge:partial_nbt",
+          "nbt": {
+            "mfcl_legacy": {
+              "metadata": 1
+            }
+          }
+        },
+        {
+          "item": "thaumcraft:item_shard/meta_2",
+          "type": "forge:partial_nbt",
+          "nbt": {
+            "mfcl_legacy": {
+              "metadata": 2
+            }
+          }
+        },
+        {
+          "item": "thaumcraft:item_shard/meta_3",
+          "type": "forge:partial_nbt",
+          "nbt": {
+            "mfcl_legacy": {
+              "metadata": 3
+            }
+          }
+        },
+        {
+          "item": "thaumcraft:item_shard/meta_4",
+          "type": "forge:partial_nbt",
+          "nbt": {
+            "mfcl_legacy": {
+              "metadata": 4
+            }
+          }
+        },
+        {
+          "item": "thaumcraft:item_shard/meta_5",
+          "type": "forge:partial_nbt",
+          "nbt": {
+            "mfcl_legacy": {
+              "metadata": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "item": "thaumcraft:wand_rod/meta_2",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 2
+        }
+      }
+    }
+  ],
+  "level": 1,
+  "result": "tc_t:silverwood",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "tag": "tc_t:wand"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:block_magical_log/meta_1"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_0"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_1"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_2"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_3"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_4"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_5"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_6"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:wand_rod/meta_2"
+    }
+  ]
+}

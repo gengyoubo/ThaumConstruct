@@ -2,6 +2,7 @@ package github.com.gengyoubo.TCt;
 
 import github.com.gengyoubo.TCt.item.TCtItems;
 import github.com.gengyoubo.TCt.item.WandModifierRules;
+import github.com.gengyoubo.TCt.item.ThaumiumFluid;
 import github.com.gengyoubo.TCt.arcane.ArcaneAnvil;
 import github.com.gengyoubo.TCt.arcane.ArcaneAnvilConfig;
 import github.com.gengyoubo.TCt.compat.tc4.Tc4WandBridge;
@@ -29,6 +30,7 @@ public class TCt {
         ArcaneAnvil.register(modBus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ArcaneAnvilConfig.SPEC);
         TCtItems.register(modBus);
+        ThaumiumFluid.register(modBus);
         WandModifierRules.register(modBus);
         modBus.addListener(TCt::commonSetup);
     }

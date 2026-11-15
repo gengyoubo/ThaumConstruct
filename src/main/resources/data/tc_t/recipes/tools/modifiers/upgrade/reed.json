@@ -1,0 +1,52 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "item": "thaumcraft:item_shard/meta_6",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 6
+        }
+      }
+    },
+    {
+      "item": "minecraft:sugar_cane"
+    },
+    {
+      "item": "thaumcraft:item_shard/meta_0"
+    },
+    {
+      "item": "thaumcraft:wand_rod/meta_5",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 5
+        }
+      }
+    }
+  ],
+  "level": 1,
+  "result": "tc_t:reed",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "tag": "tc_t:wand"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_0"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_6"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:wand_rod/meta_5"
+    }
+  ]
+}

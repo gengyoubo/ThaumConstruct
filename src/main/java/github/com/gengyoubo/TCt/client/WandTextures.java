@@ -29,6 +29,7 @@ public final class WandTextures {
     private static final Map<String, String> TC4_CAPS = Map.of(
             "tconstruct:copper", "wand_cap_copper",
             "tconstruct:iron", "wand_cap_iron",
+            "tc_t:thaumium", "wand_cap_thaumium",
             "tconstruct:gold", "wand_cap_gold");
 
     public static ResourceLocation rod(@Nullable MaterialVariantId material) {

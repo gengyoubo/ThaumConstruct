@@ -1,0 +1,6 @@
+{
+  "parent": "forge:item/bucket_drip",
+  "flip_gas": false,
+  "fluid": "tc_t:molten_thaumium",
+  "loader": "tconstruct:fluid_container"
+}

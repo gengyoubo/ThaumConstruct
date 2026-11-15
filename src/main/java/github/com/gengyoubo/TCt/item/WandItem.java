@@ -40,6 +40,7 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.nbt.StatsNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import slimeknights.tconstruct.library.tools.stat.ToolStats;
 
 import javax.annotation.Nullable;
 import java.text.DecimalFormat;
@@ -65,13 +66,18 @@ public class WandItem extends ModifiableItem {
 
     @Override
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
+        if (kind == Kind.STAFF && slot == EquipmentSlot.MAINHAND && ToolStack.isInitialized(stack)
+                && getToolDefinition().isDataLoaded()) toolWithAspectStats(stack);
         Multimap<Attribute, AttributeModifier> original = super.getAttributeModifiers(slot, stack);
         if (kind != Kind.STAFF || slot != EquipmentSlot.MAINHAND) return original;
         var attributes = ImmutableMultimap.<Attribute, AttributeModifier>builder().putAll(original);
-        if (!original.containsKey(Attributes.ATTACK_DAMAGE))
+        if (original.get(Attributes.ATTACK_DAMAGE).stream().noneMatch(modifier -> modifier.getId().equals(BASE_ATTACK_DAMAGE_UUID))) {
+            float damage = ToolStack.isInitialized(stack) && getToolDefinition().isDataLoaded()
+                    ? toolWithAspectStats(stack).getStats().get(ToolStats.ATTACK_DAMAGE) : 6f;
             attributes.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID,
-                    "Staff weapon damage", 6.0, AttributeModifier.Operation.ADDITION));
-        if (!original.containsKey(Attributes.ATTACK_SPEED))
+                    "Staff weapon damage", damage, AttributeModifier.Operation.ADDITION));
+        }
+        if (original.get(Attributes.ATTACK_SPEED).stream().noneMatch(modifier -> modifier.getId().equals(BASE_ATTACK_SPEED_UUID)))
             attributes.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID,
                     "Staff attack speed", -2.4, AttributeModifier.Operation.ADDITION));
         return attributes.build();
@@ -96,10 +102,11 @@ public class WandItem extends ModifiableItem {
             var old = tool.getMaterials();
             tool.setMaterials(MaterialNBT.of(old.get(0), old.get(2), old.get(3)));
         }
+        int version = ((WandItem) stack.getItem()).kind() == Kind.STAFF ? 4 : 3;
         if (ToolStack.isInitialized(stack) && ((WandItem) stack.getItem()).getToolDefinition().isDataLoaded() && stats != null
-                && (!stats.contains("tc_t:vis_capacity_aer") || stack.getOrCreateTag().getInt("tc_t_wand_stats_version") < 3)) {
+                && (!stats.contains("tc_t:vis_capacity_aer") || stack.getOrCreateTag().getInt("tc_t_wand_stats_version") < version)) {
             tool.rebuildStats();
-            stack.getOrCreateTag().putInt("tc_t_wand_stats_version", 3);
+            stack.getOrCreateTag().putInt("tc_t_wand_stats_version", version);
         }
         return tool;
     }
@@ -246,7 +253,11 @@ public class WandItem extends ModifiableItem {
     public List<Component> getStatInformation(IToolStackView tool, @Nullable Player player, List<Component> tooltips,
                                               TooltipKey key, TooltipFlag flag) {
         StatsNBT stats = tool.getStats();
-        int capacity = Math.round(stats.get(WandToolStats.VIS_CAPACITY));
+        if (kind == Kind.STAFF) {
+            tooltips.add(Component.translatable("tooltip.tc_t.staff.attack_damage",
+                    VIS_FORMAT.format(stats.get(ToolStats.ATTACK_DAMAGE) + 1f)).withStyle(ChatFormatting.RED));
+        }
+        int capacity = Math.round(stats.get(WandToolStats.VIS_CAPACITY) + stats.get(WandToolStats.CAPACITY_BONUS));
         tooltips.add(Component.translatable("tooltip.tc_t.wand.capacity").withStyle(ChatFormatting.GOLD)
                 .append(" ")
                 .append(Component.literal(String.valueOf(capacity)).withStyle(ChatFormatting.GOLD))

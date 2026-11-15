@@ -1,0 +1,25 @@
+{
+  "type": "tconstruct:casting_table",
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_resource/meta_2"
+    }
+  ],
+  "cast": {
+    "tag": "tconstruct:casts/multi_use/ingot"
+  },
+  "cooling_time": 60,
+  "fluid": {
+    "amount": 90,
+    "tag": "forge:molten_thaumium"
+  },
+  "result": {
+    "item": "thaumcraft:item_resource/meta_2",
+    "nbt": {
+      "mfcl_legacy": {
+        "metadata": 2
+      }
+    }
+  }
+}

@@ -15,6 +15,9 @@ public final class WandToolStats {
     /** 每种要素可储存的魔力上限 */
     public static final FloatToolStat VIS_CAPACITY =
             ToolStats.register(new FloatToolStat(new ToolStatId(TCt.MOD_ID, "vis_capacity"), 0xFFAA00, 0, 0, 10000));
+    /** Flat capacity added after the wand type's capacity multiplier. */
+    public static final FloatToolStat CAPACITY_BONUS =
+            ToolStats.register(new FloatToolStat(new ToolStatId(TCt.MOD_ID, "vis_capacity_bonus"), 0xFFAA00, 0, 0, 10000));
 
     /** 每种要素实际容量，包含杖柄对该要素的修正。 */
     public static final Map<Aspect, FloatToolStat> ASPECT_CAPACITY = new EnumMap<>(Aspect.class);
@@ -38,9 +41,9 @@ public final class WandToolStats {
         // An older wand may be read before Tinkers has loaded the data needed to rebuild it.
         // Preserve its previous capacity until rebuilding succeeds, rather than deleting stored vis.
         if (stats.get(VIS_CAPACITY) > 0 && ASPECT_CAPACITY.values().stream().allMatch(stat -> stats.get(stat) == 0)) {
-            return Math.round(stats.get(VIS_CAPACITY));
+            return Math.round(stats.get(VIS_CAPACITY) + stats.get(CAPACITY_BONUS));
         }
-        return Math.max(0, Math.round(stats.get(ASPECT_CAPACITY.get(aspect))));
+        return Math.max(0, Math.round(stats.get(ASPECT_CAPACITY.get(aspect)) + stats.get(CAPACITY_BONUS)));
     }
 
     public static float averageCost(slimeknights.tconstruct.library.tools.nbt.StatsNBT stats) {

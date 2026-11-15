@@ -14,13 +14,14 @@ import java.util.List;
 import java.util.ArrayList;
 
 /** 杖柄材料属性：魔力容量（TC4 木杖柄为 25）。 */
-public record WandRodStats(int capacity, String specialAspect, int specialBonus, int otherBonus) implements IMaterialStats {
+public record WandRodStats(int capacity, String specialAspect, int specialBonus, int otherBonus, float staffAttack) implements IMaterialStats {
     public static final MaterialStatsId ID = new MaterialStatsId(TCt.getResource("wand_rod"));
-    public static final MaterialStatType<WandRodStats> TYPE = new MaterialStatType<>(ID, new WandRodStats(0, "", 0, 0), RecordLoadable.create(
+    public static final MaterialStatType<WandRodStats> TYPE = new MaterialStatType<>(ID, new WandRodStats(0, "", 0, 0, -1), RecordLoadable.create(
             IntLoadable.FROM_ZERO.defaultField("capacity", 0, true, WandRodStats::capacity),
             StringLoadable.DEFAULT.defaultField("special_aspect", "", false, WandRodStats::specialAspect),
             IntLoadable.ANY_FULL.defaultField("special_bonus", 0, false, WandRodStats::specialBonus),
             IntLoadable.ANY_FULL.defaultField("other_bonus", 0, false, WandRodStats::otherBonus),
+            slimeknights.mantle.data.loadable.primitive.FloatLoadable.ANY.defaultField("staff_attack", -1f, false, WandRodStats::staffAttack),
             WandRodStats::new));
 
     private static final List<Component> DESCRIPTION = List.of(Component.translatable("stat.tc_t.wand_rod.capacity.description"));

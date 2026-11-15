@@ -1,0 +1,58 @@
+{
+  "type": "tconstruct:modifier",
+  "allow_crystal": false,
+  "inputs": [
+    {
+      "item": "thaumcraft:item_shard/meta_6",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 6
+        }
+      }
+    },
+    {
+      "item": "minecraft:obsidian"
+    },
+    {
+      "item": "thaumcraft:item_shard/meta_3",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 3
+        }
+      }
+    },
+    {
+      "item": "thaumcraft:wand_rod/meta_1",
+      "type": "forge:partial_nbt",
+      "nbt": {
+        "mfcl_legacy": {
+          "metadata": 1
+        }
+      }
+    }
+  ],
+  "level": 1,
+  "result": "tc_t:obsidian",
+  "slots": {
+    "upgrades": 1
+  },
+  "tools": {
+    "tag": "tc_t:wand"
+  },
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_3"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:item_shard/meta_6"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "thaumcraft:wand_rod/meta_1"
+    }
+  ]
+}
