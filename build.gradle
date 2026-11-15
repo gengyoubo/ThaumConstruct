@@ -3,6 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'mfcl.direct' version '1.2.0'
 }
 
 version = mod_version
@@ -63,22 +64,26 @@ repositories {
             includeGroup "curse.maven"
         }
     }
+    maven {
+        name = 'MFCL'
+        url "https://raw.githubusercontent.com/ModernForgeConnect-Team/ModernForgeConnectLoader/master/mcmodsrepo"
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     //前置API
     // MFCL API v3 development build; override the directory with -PmfclDevDir=<path>.
-    implementation fg.deobf("local.mfcl:mfcl:1.1.3")
+    implementation fg.deobf("github.com.gengyoubo.mfcl:ModernForgeConnectLoader:1.2.0")
     implementation fg.deobf("curse.maven:tc-modern-lib-1755739:9592709")
     implementation fg.deobf("curse.maven:mantle-74924:9446748")
-    //implementation fg.deobf("curse.maven:baubles-227083:2224857")
+    legacyMaven("curse.maven:baubles-227083:2224857")
     //前置匠魂
     implementation fg.deobf("curse.maven:tinkers-construct-74072:8944121")
     //前置TC4
-    //implementation fg.deobf("curse.maven:thaumcraft-223628:2227552")
+    legacyMaven("curse.maven:thaumcraft-223628:2227552")
     //运行时
-    runtimeOnly fg.deobf("curse.maven:thaumcraft-modern-1757123:9454705")
+    implementation fg.deobf("curse.maven:thaumcraft-modern-1757123:9454705")
     implementation fg.deobf("curse.maven:jei-238222:9394360")
 }
 

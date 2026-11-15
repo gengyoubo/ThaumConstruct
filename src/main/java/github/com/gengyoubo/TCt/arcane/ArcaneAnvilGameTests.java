@@ -116,6 +116,20 @@ public final class ArcaneAnvilGameTests {
         var material = MaterialNBT.of(MaterialVariant.of((MaterialVariantId) new MaterialId("tc_t:silverwood")),
                 MaterialVariant.of((MaterialVariantId) new MaterialId("tconstruct:gold")), MaterialVariant.of((MaterialVariantId) new MaterialId("tconstruct:gold")));
         var built = ToolBuildHandler.buildItemFromMaterials(TCtItems.WAND.get(), material);
+        built.getOrCreateTag().putInt("wandSyncTest", 123);
+        tile.wandSlot().setItem(0, built.copy());
+        var update = tile.getUpdatePacket();
+        if (update == null) throw new AssertionError("Wand insertion did not produce an update packet");
+        var clientCopy = new ArcaneAnvilBlockEntity(tile.getBlockPos(), tile.getBlockState());
+        clientCopy.load(update.getTag());
+        var syncedWand = clientCopy.wandSlot().getItem(0);
+        if (!syncedWand.is(TCtItems.WAND.get()) || syncedWand.getOrCreateTag().getInt("wandSyncTest") != 123
+                || !ToolStack.from(syncedWand).getMaterials().equals(material))
+            throw new AssertionError("Wand and its materials did not survive client synchronization");
+        tile.wandSlot().setItem(0, ItemStack.EMPTY);
+        clientCopy.load(tile.getUpdatePacket().getTag());
+        if (!clientCopy.wandSlot().getItem(0).isEmpty())
+            throw new AssertionError("Wand removal did not survive client synchronization");
         var cost = ArcaneAnvilBlockEntity.cost(built);
         if (cost.size() != 6 || cost.values().stream().anyMatch(value -> value != 2700)) throw new AssertionError("Gold silverwood recipe cost is incorrect: " + cost);
         var goldWood = MaterialNBT.of(MaterialVariant.of((MaterialVariantId) new MaterialId("tconstruct:wood")),
@@ -647,6 +661,30 @@ public final class ArcaneAnvilGameTests {
             if (!expectedTexture.equals(placed.getTextureName()) || !expectedMaterial.equals(placed.getMaterial()))
                 throw new AssertionError("Placed creative anvil lost its material: " + source);
         }
+        var player = FakePlayerFactory.getMinecraft(level);
+        var material = MaterialNBT.of(MaterialVariant.of((MaterialVariantId) new MaterialId("tconstruct:wood")),
+                MaterialVariant.of((MaterialVariantId) new MaterialId("tconstruct:iron")),
+                MaterialVariant.of((MaterialVariantId) new MaterialId("tconstruct:iron")));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ToolBuildHandler.buildItemFromMaterials(TCtItems.WAND.get(), material));
+        player.setShiftKeyDown(true);
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        for (var source : arcane) {
+            level.setBlockAndUpdate(pos, ArcaneAnvil.BLOCK.get().defaultBlockState());
+            ArcaneAnvil.BLOCK.get().setPlacedBy(level, pos, level.getBlockState(pos), null, source);
+            var placed = (ArcaneAnvilBlockEntity) level.getBlockEntity(pos);
+            var expectedMaterial = placed.getMaterial();
+            var expectedTexture = placed.getTextureName();
+            MinecraftForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit));
+            var restored = (TinkerStationBlockEntity) level.getBlockEntity(pos);
+            var packet = restored.getUpdatePacket();
+            if (!restored.getMaterial().equals(expectedMaterial) || !restored.getTextureName().equals(expectedTexture)
+                    || packet == null) throw new AssertionError("Restored anvil lost material: " + source);
+            var client = new TinkerStationBlockEntity(pos, level.getBlockState(pos));
+            client.load(packet.getTag());
+            if (!client.getMaterial().equals(expectedMaterial) || !client.getTextureName().equals(expectedTexture))
+                throw new AssertionError("Restored anvil did not sync material: " + source);
+        }
+        player.setShiftKeyDown(false);
         helper.succeed();
     }
 
@@ -673,6 +711,18 @@ public final class ArcaneAnvilGameTests {
             throw new AssertionError("Scorched anvil conversion lost its material or inventory");
         if (anvil.getUpdatePacket() == null || !"minecraft:diamond_block".equals(anvil.getUpdatePacket().getTag().getString("texture")))
             throw new AssertionError("Scorched anvil material was not synced");
+        anvil.wandSlot().setItem(0, player.getMainHandItem().copy());
+        player.setShiftKeyDown(true);
+        var revert = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
+        MinecraftForge.EVENT_BUS.post(revert);
+        player.setShiftKeyDown(false);
+        if (!revert.isCanceled() || !level.getBlockState(pos).is(TinkerTables.tinkersAnvil.get())
+                || !(level.getBlockEntity(pos) instanceof TinkerStationBlockEntity restored)
+                || !"minecraft:diamond_block".equals(restored.getTextureName()) || restored.getItem(1).getCount() != 2)
+            throw new AssertionError("Reverting the anvil lost its material or inventory");
+        if (level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(2)).stream()
+                .noneMatch(entity -> ItemStack.isSameItemSameTags(entity.getItem(), player.getMainHandItem())))
+            throw new AssertionError("Reverting the anvil lost its stored wand");
         helper.succeed();
     }
 

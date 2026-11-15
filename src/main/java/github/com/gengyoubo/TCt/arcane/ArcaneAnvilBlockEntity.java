@@ -21,7 +21,17 @@ import java.util.Map;
 
 public final class ArcaneAnvilBlockEntity extends TinkerStationBlockEntity {
     private final SimpleContainer wand = new SimpleContainer(1) {
-        @Override public void setChanged() { super.setChanged(); ArcaneAnvilBlockEntity.this.setChanged(); getCraftingResult().clearContent(); }
+        @Override public void setChanged() {
+            super.setChanged();
+            ArcaneAnvilBlockEntity.this.setChanged();
+            getCraftingResult().clearContent();
+            var world = ArcaneAnvilBlockEntity.this.getLevel();
+            var pos = ArcaneAnvilBlockEntity.this.getBlockPos();
+            if (world != null && !world.isClientSide && world.getBlockEntity(pos) == ArcaneAnvilBlockEntity.this) {
+                var state = getBlockState();
+                world.sendBlockUpdated(pos, state, state, 3);
+            }
+        }
         @Override public boolean canPlaceItem(int slot, ItemStack stack) { return stack.getCount() == 1 && github.com.gengyoubo.TCt.compat.tc4.Tc4WandBridge.canCraftWith(stack); }
         @Override public int getMaxStackSize() { return 1; }
     };

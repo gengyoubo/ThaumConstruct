@@ -58,6 +58,15 @@
         "upgrades": 3,
         "abilities": 1
       }
+    },
+    {
+      "type": "tconstruct:traits",
+      "traits": [
+        {
+          "name": "tc_t:wand_restrictions",
+          "level": 1
+        }
+      ]
     }
   ]
 }

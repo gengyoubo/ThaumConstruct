@@ -1,0 +1,16 @@
+{
+  "values": [
+    "tconstruct:rebalanced",
+    "tconstruct:writable",
+    "tconstruct:recapitated",
+    {
+      "id": "tconstruct:embossed",
+      "required": false
+    },
+    "tconstruct:forecast",
+    "tconstruct:harmonious",
+    "tconstruct:draconic",
+    "tconstruct:gilded",
+    "tconstruct:resurrected"
+  ]
+}

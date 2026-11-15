@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import github.com.gengyoubo.TCt.client.WandClientExtension;
 import github.com.gengyoubo.TCt.compat.tc4.Tc4WandBridge;
+import github.com.gengyoubo.TCt.compat.tc4.WandWarpRedirect;
 import github.com.gengyoubo.TCt.stats.Aspect;
 import github.com.gengyoubo.TCt.stats.WandCapStats;
 import github.com.gengyoubo.TCt.stats.WandToolStats;
@@ -96,9 +97,9 @@ public class WandItem extends ModifiableItem {
             tool.setMaterials(MaterialNBT.of(old.get(0), old.get(2), old.get(3)));
         }
         if (ToolStack.isInitialized(stack) && ((WandItem) stack.getItem()).getToolDefinition().isDataLoaded() && stats != null
-                && (!stats.contains("tc_t:vis_capacity_aer") || stack.getOrCreateTag().getInt("tc_t_wand_stats_version") < 2)) {
+                && (!stats.contains("tc_t:vis_capacity_aer") || stack.getOrCreateTag().getInt("tc_t_wand_stats_version") < 3)) {
             tool.rebuildStats();
-            stack.getOrCreateTag().putInt("tc_t_wand_stats_version", 2);
+            stack.getOrCreateTag().putInt("tc_t_wand_stats_version", 3);
         }
         return tool;
     }
@@ -221,6 +222,9 @@ public class WandItem extends ModifiableItem {
         if (ToolStack.isInitialized(stack)) toolWithAspectStats(stack);
         int start = tooltips.size();
         super.appendHoverText(stack, level, tooltips, flag);
+        if (WandWarpRedirect.warp(stack) > 0) {
+            tooltips.add(Component.translatable("tooltip.tc_t.wand.rebalanced_warp").withStyle(ChatFormatting.DARK_PURPLE));
+        }
         if (SafeClientAccess.getTooltipKey() == TooltipKey.NORMAL && getToolDefinition().isDataLoaded()
                 && ToolStack.isInitialized(stack) && !TooltipUtil.isDisplay(stack)) {
             List<Component> wandInfo = new ArrayList<>();

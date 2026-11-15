@@ -13,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
@@ -38,6 +38,7 @@ public final class StaffRodCasting {
     public static final TagKey<Item> CHARM = TagKey.create(Registries.ITEM, TCt.getResource("primal_charm"));
 
     private static final ResourceLocation TC4_CHARM = ResourceLocation.fromNamespaceAndPath("thaumcraft", "item_resource/meta_15");
+    private static final SoundEvent WAND_SOUND = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("thaumcraft", "wand"));
 
     /** Tag ingredients normally discard the legacy metadata stored on MFCL item stacks. */
     public static List<ItemStack> displayCharms() {
@@ -123,6 +124,6 @@ public final class StaffRodCasting {
         table.setChanged();
         var state = table.getBlockState();
         event.getLevel().sendBlockUpdated(event.getPos(), state, state, 3);
-        event.getLevel().playSound(null, event.getPos(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 0.7f, 1.2f);
+        event.getLevel().playSound(null, event.getPos(), WAND_SOUND, SoundSource.BLOCKS, 1, 1);
     }
 }

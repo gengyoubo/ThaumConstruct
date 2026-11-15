@@ -38,7 +38,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
-
 /**
  * 把法杖转交给 MFCL 里的神秘时代 4 处理：临时生成一根同样杖柄、杖端、魔力的 TC4 法杖（Thaumcraft:WandCasting），
  * 调用它的原版逻辑，结束后把魔力写回我们的法杖。只有装了 MFCL 时才会加载这个类。
