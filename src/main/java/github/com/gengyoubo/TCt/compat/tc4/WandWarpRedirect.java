@@ -8,6 +8,7 @@ import github.com.gengyoubo.mfcl.api.MfclApi;
 import github.com.gengyoubo.mfcl.api.mla.LegacyMethod;
 import github.com.gengyoubo.mfcl.api.mla.LegacyType;
 import github.com.gengyoubo.mfcl.api.spi.LegacyRedirectProvider;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.server.ServerLifecycleHooks;
 import slimeknights.tconstruct.library.modifiers.ModifierId;
@@ -17,7 +18,7 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 public final class WandWarpRedirect implements LegacyRedirectProvider {
     private static final ModifierId REBALANCED = new ModifierId("tconstruct:rebalanced");
 
-    @LegacyType("net.minecraft.entity.player.EntityPlayer")
+    @LegacyType(type=EntityPlayer.class)
     public interface OldPlayer {
         @LegacyMethod(name = "func_70694_bm", descriptor = "()Lnet/minecraft/item/ItemStack;")
         LegacyObject held();

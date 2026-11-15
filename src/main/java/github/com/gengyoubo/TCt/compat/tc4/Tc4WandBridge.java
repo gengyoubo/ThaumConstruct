@@ -7,6 +7,7 @@ import github.com.gengyoubo.tcmodern.api.wand.TcWandVis;
 import github.com.gengyoubo.tcmodern.api.wand.TcWandPartRegistrar;
 import github.com.gengyoubo.TCt.stats.WandToolStats;
 import github.com.gengyoubo.mfcl.api.LegacyMappings;
+import github.com.gengyoubo.mfcl.api.LegacyFeatures;
 import github.com.gengyoubo.mfcl.api.LegacyObject;
 import github.com.gengyoubo.mfcl.api.LegacyRuntime;
 import github.com.gengyoubo.mfcl.api.LegacyStack;
@@ -15,6 +16,7 @@ import github.com.gengyoubo.mfcl.api.MfclApi;
 import github.com.gengyoubo.mfcl.api.mla.LegacyField;
 import github.com.gengyoubo.mfcl.api.mla.LegacyMethod;
 import github.com.gengyoubo.mfcl.api.mla.LegacyType;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -32,6 +34,7 @@ import org.slf4j.Logger;
 import slimeknights.tconstruct.library.materials.definition.MaterialVariantId;
 import slimeknights.tconstruct.library.tools.nbt.MaterialNBT;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+import thaumcraft.common.items.wands.ItemWandCasting;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -55,8 +58,10 @@ public final class Tc4WandBridge {
     private static final String HOST_WAND_DATA = "tc_t_host_wand";
     private static final ThreadLocal<Boolean> CREATING_INTERACTION_PROXY = ThreadLocal.withInitial(() -> false);
     public static final String CAPACITY_PREFIX = "tc_t_capacity_";
+    private static volatile LegacyRuntime directRuntime;
+    private static volatile Tc4WandAccess directWand;
 
-    @LegacyType("thaumcraft.common.items.wands.ItemWandCasting")
+    @LegacyType(type=ItemWandCasting.class)
     public interface OldWand {
         @LegacyMethod(name = "isStaff", descriptor = "(Lnet/minecraft/item/ItemStack;)Z") boolean isStaff(LegacyObject stack);
         @LegacyMethod(name = "isSceptre", descriptor = "(Lnet/minecraft/item/ItemStack;)Z") boolean isSceptre(LegacyObject stack);
@@ -69,7 +74,7 @@ public final class Tc4WandBridge {
         LegacyObject tag();
     }
 
-    @LegacyType("net.minecraft.nbt.NBTTagCompound")
+    @LegacyType(type=NBTTagCompound.class)
     public interface OldTag {
         @LegacyMethod(name = "func_74778_a", descriptor = "(Ljava/lang/String;Ljava/lang/String;)V")
         void putString(String key, String value);
@@ -131,6 +136,27 @@ public final class Tc4WandBridge {
 
     private static LegacyRuntime runtime() {
         return MfclApi.runtime().orElseThrow();
+    }
+
+    /** Reuse the direct proxy for one runtime; older MFCL versions retain the MLA implementation. */
+    public static synchronized Tc4WandAccess wandAccess(LegacyRuntime runtime) {
+        if (runtime != directRuntime) {
+            if (runtime.supports(LegacyFeatures.DIRECT)) {
+                directWand = runtime.direct(Tc4WandAccess.class, "github.com.gengyoubo.TCt.direct.Tc4WandLogic");
+            } else {
+                directWand = new Tc4WandAccess() {
+                    private OldWand item(Object stack) {
+                        var legacy = (LegacyObject) stack;
+                        return runtime.accessor(OldWand.class, runtime.accessor(TcWandVis.Stack.class, legacy).item());
+                    }
+                    @Override public boolean isStaff(Object stack) { return item(stack).isStaff((LegacyObject) stack); }
+                    @Override public boolean isSceptre(Object stack) { return item(stack).isSceptre((LegacyObject) stack); }
+                    @Override public int getMaxVis(Object stack) { return item(stack).getMaxVis((LegacyObject) stack); }
+                };
+            }
+            directRuntime = runtime;
+        }
+        return directWand;
     }
 
     /** 读取一个 1.20 物品对应的 TC4 物品快照（键、元数据、NBT） */
@@ -219,8 +245,7 @@ public final class Tc4WandBridge {
             var runtime = runtime();
             var legacy = runtime.mappings().toLegacy(LegacyMappings.ITEM_STACK, stack).orElse(null);
             if (legacy == null) return false;
-            var item = runtime.accessor(TcWandVis.Stack.class, legacy).item();
-            return item != null && !runtime.accessor(OldWand.class, item).isStaff(legacy);
+            return !wandAccess(runtime).isStaff(legacy);
         } catch (RuntimeException ex) { return false; }
     }
 
@@ -231,9 +256,7 @@ public final class Tc4WandBridge {
             var runtime = runtime();
             var legacy = runtime.mappings().toLegacy(LegacyMappings.ITEM_STACK, stack).orElse(null);
             if (legacy == null) return false;
-            var item = runtime.accessor(TcWandVis.Stack.class, legacy).item();
-            if (item == null) return false;
-            var wand = runtime.accessor(OldWand.class, item);
+            var wand = wandAccess(runtime);
             return !wand.isStaff(legacy) && !wand.isSceptre(legacy);
         } catch (RuntimeException ex) { return false; }
     }

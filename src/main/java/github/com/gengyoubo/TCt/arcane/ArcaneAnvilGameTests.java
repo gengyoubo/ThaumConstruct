@@ -404,6 +404,14 @@ public final class ArcaneAnvilGameTests {
         var runtime = MfclApi.runtime().orElseThrow();
         var oldStaff = runtime.mappings().toLegacy(LegacyMappings.ITEM_STACK, Tc4WandBridge.toHost(staff)).orElseThrow();
         var oldSceptre = runtime.mappings().toLegacy(LegacyMappings.ITEM_STACK, Tc4WandBridge.toHost(sceptre)).orElseThrow();
+        if (!runtime.supports(github.com.gengyoubo.mfcl.api.LegacyFeatures.DIRECT))
+            throw new AssertionError("Game test requires MFCL direct classes");
+        var directWand = Tc4WandBridge.wandAccess(runtime);
+        if (directWand != Tc4WandBridge.wandAccess(runtime) || !directWand.isStaff(oldStaff)
+                || directWand.isSceptre(oldStaff) || !directWand.isSceptre(oldSceptre)
+                || directWand.isStaff(oldSceptre) || directWand.getMaxVis(oldStaff) != 25000
+                || directWand.getMaxVis(oldSceptre) != 15000)
+            throw new AssertionError("Direct TC4 wand access returned incorrect type or capacity");
         var staffItem = runtime.accessor(TcWandVis.Stack.class, oldStaff).item();
         var sceptreItem = runtime.accessor(TcWandVis.Stack.class, oldSceptre).item();
         if (!runtime.accessor(Tc4WandBridge.OldWand.class, staffItem).isStaff(oldStaff)
