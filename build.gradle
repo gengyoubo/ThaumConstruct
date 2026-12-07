@@ -74,7 +74,7 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     //前置API
     // MFCL API v3 development build; override the directory with -PmfclDevDir=<path>.
-    implementation fg.deobf("github.com.gengyoubo.mfcl:ModernForgeConnectLoader:1.2.0")
+    implementation fg.deobf("curse.maven:modernforgeconnectloader-1755269:9666131")
     implementation fg.deobf("curse.maven:tc-modern-lib-1755739:9592709")
     implementation fg.deobf("curse.maven:mantle-74924:9446748")
     legacyMaven("curse.maven:baubles-227083:2224857")
